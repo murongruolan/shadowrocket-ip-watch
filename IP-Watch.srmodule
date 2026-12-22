@@ -1,0 +1,11 @@
+#!name=家宽出口 IP 变化提醒 v1.1
+#!desc=每 5 分钟检查 IPv4。默认关闭探测；先把 api.ipify.org 分流到固定节点，再在编辑参数中启用。
+#!arguments=Enabled:false
+#!arguments-desc=Enabled：确认 api.ipify.org 走固定节点后，由 false 改为 true。
+
+[Script]
+IP-Watch = type=cron, cronexp=*/5 * * * *, script-path=https://raw.githubusercontent.com/murongruolan/shadowrocket-ip-watch/eb48fb8259a8bbf4c30f979db03da9f7be0e3ea8/ip-watch.js, timeout=20, argument=enabled={{{Enabled}}}&id=home
+
+# 本模块不替你选择节点，不含自动生效的路由规则。
+# 在当前配置添加下面的规则（替换为你的实际固定节点名），全局路由选“配置”。
+# DOMAIN,api.ipify.org,你的固定节点名
