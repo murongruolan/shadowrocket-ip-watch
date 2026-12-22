@@ -1,2 +1,22 @@
-# shadowrocket-ip-watch
-Shadowrocket IPv4 change notification script
+# Shadowrocket 出口 IPv4 变化提醒
+
+本脚本在每次有效探测后比较上一次有效的 IPv4。一变就请求本地通知，变回来也提醒。首次检查静默建立基线；接口失败或无效结果不会覆盖记录。只访问 `https://api.ipify.org/`，不需要账号、密钥、HTTPS 解密或第三方脚本。
+
+## 使用
+
+1. 在 Shadowrocket 的脚本界面新建 **定时/cron** 任务。脚本 URL 填 `ip-watch.js` 的 GitHub Raw 链接，建议选定具体提交，不跟随会变化的分支链接。由手机 UI 保存定时格式；建议每 5 分钟检查，脚本超时填 20 秒。
+2. 参数先填 `enabled=false&id=home&label=家宽出口`，并允许 Shadowrocket 的系统通知。默认不发请求。
+3. 全局路由选「配置」，为查询域名添加一条精确规则，策略选你自己的固定节点，不选自动切换组：
+
+   ```ini
+   DOMAIN,api.ipify.org,你的固定节点名
+   ```
+
+   该规则会影响所有访问该域名的流量，不影响其他域名。它不是脚本自身的分流保证。
+4. 改为 `enabled=true&id=home&label=家宽出口` 短时测试。看请求记录，确认查询实际走指定节点，再做 30–60 分钟锁屏测试。第一次正常检查通常日志为 `BASELINE set silently`；未变化是 `UNCHANGED`。超时等失败是 `INCONCLUSIVE`，不是「IP 没变」。
+
+从 v1.0 升级先停旧任务，移除只为旧版添加的 `api4.ipify.org`、`ipv4.icanhazip.com` 规则，换成新域名规则。监测对象不变、能读取同一份存储且使用同一 `id` 时，沿用旧版已确认基线；更换线路时改用新 `id`。
+
+## 边界
+
+该结果只代表查询站看到的 IPv4。两次采样之间的变化可能漏掉；iOS 锁屏调度和实际通知显示尚需用当前设备验证。停用时关闭任务并移除上述监测规则。查询站会看到请求出口；脚本不会上报节点名或读取订阅。
